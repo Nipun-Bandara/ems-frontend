@@ -38,5 +38,5 @@ export function proxy(request: NextRequest) {
  * what matches here. Matcher values must be static literals to be analysable at build time.
  */
 export const config = {
-  matcher: ["/organization/:path*", "/dashboard/:path*", "/profile/:path*", "/user-management/:path*", "/project/:path*", "/project-management/:path*", "/designation-management/:path*", "/vacancies/:path*", "/vacancy-management/:path*"],
+  matcher: ["/organization/:path*", "/dashboard/:path*", "/profile/:path*", "/user-management/:path*", "/project/:path*", "/project-management/:path*", "/designation-management/:path*", "/vacancies/:path*", "/vacancy-management/:path*", "/referrals/:path*", "/referral-review/:path*"],
 };
