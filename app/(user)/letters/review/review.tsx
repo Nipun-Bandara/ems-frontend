@@ -6,7 +6,7 @@ import { Button } from "@/app/components/ui/Button";
 import { LetterStatusBadge } from "../status";
 import { STATUS, TYPE_LABEL, errorMessage, useReviewQueue, when, type LetterStatus } from "../api";
 
-const FILTERS: LetterStatus[] = ["REQUESTED", "APPROVED_FOR_GENERATION", "REJECTED", "CANCELLED"];
+const FILTERS: LetterStatus[] = ["REQUESTED", "APPROVED_FOR_GENERATION", "GENERATING", "DRAFT_READY", "GENERATION_FAILED", "REJECTED", "CANCELLED"];
 
 export default function LetterReview() {
   const [status, setStatus] = useState<LetterStatus>("REQUESTED");
@@ -17,7 +17,7 @@ export default function LetterReview() {
   return <div className="flex h-full min-h-0 bg-background overflow-auto">
     <div className="w-full max-w-3xl p-5 space-y-4 text-textPrimary">
       <h1 className="text-3xl font-bold">Letter requests</h1>
-      <p className="text-sm text-textSecondary">Approved requests wait for letter generation, which is not available yet.</p>
+      <p className="text-sm text-textSecondary">Open an approved request to generate a draft, edit it and approve it. Approving a draft does not issue the letter; issuing comes later.</p>
       <div role="group" aria-label="Status" className="flex flex-wrap gap-3 text-sm">
         {FILTERS.map((s) => <button key={s} type="button" aria-pressed={status === s} className={status === s ? "font-semibold underline" : ""}
           onClick={() => { setStatus(s); setPage(0); }}>{STATUS[s].label}</button>)}

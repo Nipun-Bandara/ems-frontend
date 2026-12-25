@@ -11,6 +11,10 @@ export type LetterStatus = S["LetterStatus"];
 export type FactSnapshot = S["FactSnapshot"];
 export type Permissions = S["LetterPermissions"];
 export type CreateLetter = S["CreateLetterRequest"];
+export type GenerationOverview = S["GenerationOverview"];
+export type LetterDraft = S["LetterDraft"];
+export type GenerationJob = S["GenerationJob"];
+export type GeneratorKind = S["GeneratorKind"];
 
 export const TYPE_LABEL: Record<LetterType, string> = {
   EMPLOYMENT_CONFIRMATION: "Employment confirmation",
@@ -22,15 +26,14 @@ export const STATUS: Record<LetterStatus, { label: string; explain: string; late
   REQUESTED: { label: "Waiting for HR review", explain: "HR will check the details and approve or reject the request." },
   REJECTED: { label: "Rejected", explain: "HR rejected this request. The reason is shown below." },
   APPROVED_FOR_GENERATION: {
-    label: "Approved – waiting for generation",
-    explain: "HR approved the request with the facts shown. Letter generation is not available yet; the letter will be prepared once it is.",
-    later: true,
+    label: "Approved – waiting for a draft",
+    explain: "HR approved the request with the facts shown. HR will prepare a draft of the letter next.",
   },
-  GENERATING: { label: "Being prepared", explain: "The letter is being generated.", later: true },
-  DRAFT_READY: { label: "Draft ready for HR", explain: "A draft is ready for HR to check before it is issued.", later: true },
+  GENERATING: { label: "Draft being prepared", explain: "A draft of the letter is being prepared for HR to check." },
+  DRAFT_READY: { label: "Draft ready for HR", explain: "A draft is ready for HR to check and approve. Issuing the letter comes after that.", later: true },
   ISSUED: { label: "Issued", explain: "The letter has been issued.", later: true },
   CANCELLED: { label: "Cancelled", explain: "This request was cancelled." },
-  GENERATION_FAILED: { label: "Generation failed", explain: "The letter could not be generated. HR will retry or contact you.", later: true },
+  GENERATION_FAILED: { label: "Draft failed", explain: "The draft could not be prepared. HR will try again." },
 };
 
 export const FACT_LABEL: Record<string, string> = {
@@ -61,6 +64,16 @@ export const lettersApi = {
     (await api.post<LetterRequest>(`/documents/letters/review/${encodeURIComponent(id)}/approve`, { version })).data,
   reject: async ({ id, version, reason }: { id: string; version: number; reason: string }) =>
     (await api.post<LetterRequest>(`/documents/letters/review/${encodeURIComponent(id)}/reject`, { version, reason })).data,
+  generation: async (id: string) =>
+    (await api.get<GenerationOverview>(`/documents/letters/review/${encodeURIComponent(id)}/generation`)).data,
+  generate: async ({ id, version, generator }: { id: string; version: number; generator: GeneratorKind }) =>
+    (await api.post<GenerationOverview>(`/documents/letters/review/${encodeURIComponent(id)}/generate`, { version, generator })).data,
+  editDraft: async ({ id, draftId, version, body }: { id: string; draftId: string; version: number; body: string }) =>
+    (await api.post<GenerationOverview>(
+      `/documents/letters/review/${encodeURIComponent(id)}/drafts/${encodeURIComponent(draftId)}/edit`, { version, body })).data,
+  approveDraft: async ({ id, draftId, version }: { id: string; draftId: string; version: number }) =>
+    (await api.post<GenerationOverview>(
+      `/documents/letters/review/${encodeURIComponent(id)}/drafts/${encodeURIComponent(draftId)}/approve`, { version })).data,
 };
 
 const root = (user?: string) => ["letters", user] as const;
@@ -100,8 +113,19 @@ export function useReviewQueue(status: LetterStatus, page: number) {
   });
 }
 
-/** Any change refreshes every letter query: lists, detail and the review queue. */
-export function useLetterMutation<T>(fn: (input: T) => Promise<LetterRequest>) {
+/** HR only. Polls while a draft job is queued or running. */
+export function useGeneration(id: string, enabled: boolean) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: [...root(user?.id), "generation", id],
+    queryFn: () => lettersApi.generation(id),
+    enabled: !!user && enabled && isLetterId(id),
+    refetchInterval: (q) => (q.state.data?.activeJob || q.state.data?.status === "GENERATING" ? 2000 : false),
+  });
+}
+
+/** Any change refreshes every letter query: lists, detail, review queue and drafts. */
+export function useLetterMutation<T, R = LetterRequest>(fn: (input: T) => Promise<R>) {
   const { user } = useAuth();
   const client = useQueryClient();
   return useMutation({

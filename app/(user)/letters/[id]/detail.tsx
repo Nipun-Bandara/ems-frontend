@@ -6,10 +6,13 @@ import { Button } from "@/app/components/ui/Button";
 import { useAuth } from "@/app/context/AuthContext";
 import { FactsTable } from "../facts";
 import { LetterStatusBadge } from "../status";
+import { DraftPanel } from "./drafts";
 import {
   STATUS, TYPE_LABEL, errorMessage, errorStatus, factLabel, isLetterId, lettersApi, useLetter, useLetterMutation, usePermissions, when,
   type LetterRequest,
 } from "../api";
+
+const DRAFTABLE: LetterRequest["status"][] = ["APPROVED_FOR_GENERATION", "GENERATING", "DRAFT_READY", "GENERATION_FAILED"];
 
 export default function LetterDetail({ id }: { id: string }) {
   const letter = useLetter(id);
@@ -37,8 +40,8 @@ export default function LetterDetail({ id }: { id: string }) {
             <LetterStatusBadge status={r.status} />
           </div>
           <p className="text-sm">{STATUS[r.status].explain}</p>
-          {STATUS[r.status].later && r.status === "APPROVED_FOR_GENERATION" && <p className="text-sm text-textSecondary">
-            Statuses after approval (being prepared, draft ready, issued) will appear here when letter generation is added.
+          {STATUS[r.status].later && <p className="text-sm text-textSecondary">
+            Issuing the letter is not available yet; it will appear here once it is.
           </p>}
         </div>
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
@@ -54,6 +57,7 @@ export default function LetterDetail({ id }: { id: string }) {
           : <FactsTable snapshot={r.requestedFacts} title="Facts on record when requested" pending={r.status === "REQUESTED"} />}
         {own && (r.status === "REQUESTED" || r.status === "APPROVED_FOR_GENERATION") && <CancelButton request={r} />}
         {!own && permissions.data?.reviewer && r.status === "REQUESTED" && <ReviewPanel request={r} />}
+        {!own && permissions.data?.reviewer && DRAFTABLE.includes(r.status) && <DraftPanel request={r} />}
         {permissions.data?.reviewer && own && r.status === "REQUESTED" && <p className="text-sm text-textSecondary">Another HR reviewer must review your own request.</p>}
         <History request={r} />
       </article>}
@@ -98,7 +102,7 @@ function History({ request: r }: { request: LetterRequest }) {
     <h2 className="text-lg font-semibold">History</h2>
     <ol className="space-y-1 text-sm">
       {r.history.map((h) => <li key={h.id}>
-        <time dateTime={h.at}>{when(h.at)}</time> — {STATUS[h.toStatus].label} by user #{h.actorUserId}
+        <time dateTime={h.at}>{when(h.at)}</time> — {STATUS[h.toStatus].label} {h.actorUserId === 0 ? "(system)" : `by user #${h.actorUserId}`}
         {h.reason && <span className="block pl-4 text-textSecondary">Reason: {h.reason}</span>}
       </li>)}
     </ol>
