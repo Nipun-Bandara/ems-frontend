@@ -123,6 +123,18 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["SYSTEM_ADMIN", "HR_MANAGER", "FINANCE_MANAGER", "DEPARTMENT_HEAD", "EMPLOYEE", "USER"],
   },
   {
+    id: "letters",
+    label: "Letters",
+    href: "/letters",
+    roles: ["SYSTEM_ADMIN", "HR_MANAGER", "FINANCE_MANAGER", "DEPARTMENT_HEAD", "EMPLOYEE", "USER"],
+  },
+  {
+    id: "letter-review",
+    label: "Letter Review",
+    href: "/letters/review",
+    roles: ["SYSTEM_ADMIN", "HR_MANAGER"],
+  },
+  {
     id: "notifications",
     label: "Notifications",
     href: "/notifications",
@@ -147,7 +159,7 @@ export function getNavItemsForRoles(userRoles: Role[] | string[]): NavItem[] {
 
 export default NAV_ITEMS;
 
-import { Home, User, Settings, DollarSign, Users, Layers, LogOut, BriefcaseBusiness, CalendarDays, Bell, FileText } from "lucide-react";
+import { Home, User, Settings, DollarSign, Users, Layers, LogOut, BriefcaseBusiness, CalendarDays, Bell, FileText, Mail, MailCheck } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 
 export const ICONS_MAP: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
@@ -170,6 +182,8 @@ export const ICONS_MAP: Record<string, ComponentType<SVGProps<SVGSVGElement>>> =
   referrals: Users,
   "referral-review": Users,
   documents: FileText,
+  letters: Mail,
+  "letter-review": MailCheck,
   notifications: Bell,
   logout: LogOut,
 };
