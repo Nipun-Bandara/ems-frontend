@@ -87,6 +87,18 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["SYSTEM_ADMIN", "HR_MANAGER", "FINANCE_MANAGER", "DEPARTMENT_HEAD", "EMPLOYEE", "USER"],
   },
   {
+    id: "vacancies",
+    label: "Vacancies",
+    href: "/vacancies",
+    roles: ["SYSTEM_ADMIN", "HR_MANAGER", "FINANCE_MANAGER", "DEPARTMENT_HEAD", "EMPLOYEE", "USER"],
+  },
+  {
+    id: "vacancy-management",
+    label: "Vacancy Management",
+    href: "/vacancy-management",
+    roles: ["SYSTEM_ADMIN", "HR_MANAGER"],
+  },
+  {
     id: "logout",
     label: "Logout",
     href: "/auth",
@@ -122,5 +134,7 @@ export const ICONS_MAP: Record<string, ComponentType<SVGProps<SVGSVGElement>>> =
   "designation-management": BriefcaseBusiness,
   project: BriefcaseBusiness,
   "project-management": BriefcaseBusiness,
+  vacancies: BriefcaseBusiness,
+  "vacancy-management": BriefcaseBusiness,
   logout: LogOut,
 };
