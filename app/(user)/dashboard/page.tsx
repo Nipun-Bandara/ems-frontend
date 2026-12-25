@@ -1,4 +1,5 @@
 import AttendanceClock from "./attendance-clock";
+import GoalsAndTodos from "./goals-todos";
 
 export default function DashboardPage() {
     return (
@@ -6,6 +7,7 @@ export default function DashboardPage() {
             <div className="w-full p-5 space-y-5">
                 <h1 className="text-3xl font-bold text-textPrimary">Welcome to the Dashboard</h1>
                 <AttendanceClock />
+                    <GoalsAndTodos />
             </div>
         </div>
     )
