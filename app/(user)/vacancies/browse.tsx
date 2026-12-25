@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/app/context/AuthContext";
 import { vacanciesApi, type VacancyFilters } from "./api";
 import { errorMessage, Filters, VacancyDetail, VacancyList } from "./shared";
+import { referralsApi } from "../referrals/api";
+import { ReferralForm } from "../referrals/referral-form";
 
 export default function BrowseVacancies() {
   const { user } = useAuth();
@@ -16,6 +18,7 @@ export default function BrowseVacancies() {
     queryFn: () => vacanciesApi.get(selected!),
     enabled: !!user && !!selected,
   });
+  const permissions = useQuery({ queryKey: ["referrals", user?.id, "permissions"], queryFn: referralsApi.permissions, enabled: !!user });
   return (
     <main className="h-full overflow-y-auto p-5 text-textPrimary">
       <h1 className="text-2xl font-semibold">Internal vacancies</h1>
@@ -27,7 +30,12 @@ export default function BrowseVacancies() {
           {!selected ? <p>Select a vacancy to see its details.</p>
             : detail.isPending ? <p role="status">Loading vacancy…</p>
             : detail.error ? <p role="alert">{errorMessage(detail.error)}</p>
-            : <VacancyDetail vacancy={detail.data} />}
+            : <>
+                <VacancyDetail vacancy={detail.data} />
+                {detail.data.acceptingReferrals && permissions.data?.canRefer && (
+                  <div className="mt-4 border-t border-borderPrimary pt-4"><ReferralForm key={detail.data.id} vacancy={detail.data} /></div>
+                )}
+              </>}
         </section>
       </div>
     </main>
