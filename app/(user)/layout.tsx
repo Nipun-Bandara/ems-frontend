@@ -12,6 +12,7 @@ import { Loader } from "../components/ui/Loader";
 import { useEffect } from "react";
 import { useEmployeeProfile } from "@/app/hooks/useEmployeeProfile";
 import { UserRound } from "lucide-react";
+import NotificationNavIcon from "./notifications/nav-icon";
 
 export default function DashboardLayout({
     children,
@@ -39,7 +40,9 @@ export default function DashboardLayout({
         return {
             label: item.label,
             href: item.href,
-            icon: <IconComp className="h-5 w-5 shrink-0 text-textPrimary" />,
+            icon: item.id === "notifications"
+                ? <NotificationNavIcon />
+                : <IconComp className="h-5 w-5 shrink-0 text-textPrimary" />,
         };
     });
 
