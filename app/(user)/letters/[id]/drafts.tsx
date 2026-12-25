@@ -125,7 +125,7 @@ function DraftEditor({ overview: o, draft: d }: { overview: GenerationOverview; 
       <textarea aria-label="Letter text" className="mt-1 w-full rounded-lg border border-borderPrimary bg-background px-3 py-2 font-mono text-sm"
         rows={14} maxLength={20000} value={text} onChange={(e) => setText(e.target.value)} />
     </label>
-    <p className="text-xs text-textSecondary">{"{{letter.date}}"} is filled in when the letter is issued. Keep the approved facts exactly as shown.</p>
+    <p className="text-xs text-textSecondary">{"{{letter.date}}"} becomes the date the PDF is prepared. Keep the approved facts exactly as shown.</p>
     <div className="flex flex-wrap gap-2">
       <Button disabled={busy || !changed} onClick={() => edit.mutate({ id: o.requestId, draftId: d.id, version: o.requestVersion, body: text })}>
         {edit.isPending ? "Saving…" : "Save as new version"}

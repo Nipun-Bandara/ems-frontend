@@ -1681,6 +1681,443 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/letters/review/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** HR: PDF renders of this request, the render that can be issued (a finished render of the approved, newest draft), and the issued version if any. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PdfOverview"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** HR: queue a PDF of the approved, newest draft (durable job). Repeating it for the same draft returns the existing render. 409 if the draft is not the approved newest one, the version is stale, the text has characters the bundled fonts cannot print, or the letter is issued. HR cannot prepare their own request (403). Does not change the request's status. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PrepareBody"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PdfOverview"];
+                    };
+                };
+                /** @description Problem */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/letters/review/{id}/pdf/{renderId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** HR: a short-lived signed URL to a finished render, to check it before issuing. Not for the owner's own request. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    renderId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Download"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/letters/review/{id}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** HR: issue the letter with a finished render of the approved, newest draft. The stored PDF is read back and checked (hash, size, PDF structure, the letter's reference on every page) before anything changes; then the document is registered, the issued version recorded, the request moves to ISSUED and document.letter.issued is published. 409 if the render is not of the approved draft, verification fails or it is already issued; 503 if storage is unavailable. HR cannot issue their own request (403). The PDF is not digitally signed. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["IssueBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PdfOverview"];
+                    };
+                };
+                /** @description Problem */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/letters/{id}/issued": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner, HR_MANAGER, SYSTEM_ADMIN: the issued version of this letter. 404 for anyone else, or if it is not issued. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["IssuedLetter"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/letters/{id}/issued/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner, HR_MANAGER, SYSTEM_ADMIN: a short-lived signed URL to the issued PDF, through the document's own access checks and audit. 404 for anyone else. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Download"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1820,7 +2257,7 @@ export interface components {
         /** @enum {string} */
         LetterType: "EMPLOYMENT_CONFIRMATION" | "SERVICE_LETTER";
         /**
-         * @description This version implements REQUESTED -> REJECTED / APPROVED_FOR_GENERATION / CANCELLED, and generation: APPROVED_FOR_GENERATION / GENERATION_FAILED / DRAFT_READY -> GENERATING -> DRAFT_READY or GENERATION_FAILED. ISSUED is reached by later issue work.
+         * @description REQUESTED -> REJECTED / APPROVED_FOR_GENERATION / CANCELLED; generation: APPROVED_FOR_GENERATION / GENERATION_FAILED / DRAFT_READY -> GENERATING -> DRAFT_READY or GENERATION_FAILED; issue: DRAFT_READY -> ISSUED once a verified PDF of the approved draft is stored. PDF rendering itself does not change the status.
          * @enum {string}
          */
         LetterStatus: "REQUESTED" | "REJECTED" | "APPROVED_FOR_GENERATION" | "GENERATING" | "DRAFT_READY" | "ISSUED" | "CANCELLED" | "GENERATION_FAILED";
@@ -2038,6 +2475,91 @@ export interface components {
             currentDraftId?: string | null;
             /** Format: uuid */
             approvedDraftId?: string | null;
+        };
+        PrepareBody: {
+            /** Format: int64 */
+            version: number;
+            /** Format: uuid */
+            draftId: string;
+        };
+        IssueBody: {
+            /** Format: int64 */
+            version: number;
+            /** Format: uuid */
+            renderId: string;
+        };
+        /** @enum {string} */
+        RenderStatus: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";
+        /** @description One PDF render job and, once SUCCEEDED, the stored, read-back result. The object key is never returned. */
+        LetterRender: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            draftId: string;
+            draftVersion: number;
+            templateVersion: number;
+            status: components["schemas"]["RenderStatus"];
+            attempts: number;
+            maxAttempts: number;
+            lastError: string | null;
+            /** Format: int64 */
+            requestedBy: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+            layoutVersion: number;
+            renderer: string;
+            fileName: string;
+            sha256: string | null;
+            /** Format: int64 */
+            sizeBytes: number | null;
+            pageCount: number | null;
+            /** Format: date-time */
+            generatedAt: string | null;
+        };
+        /** @description The immutable issued version. */
+        IssuedLetter: {
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            documentId: string;
+            /** Format: uuid */
+            renderId: string;
+            /** Format: uuid */
+            draftId: string;
+            draftVersion: number;
+            aiAssisted: boolean;
+            templateVersion: number;
+            layoutVersion: number;
+            fileName: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            pageCount: number;
+            sha256: string;
+            /** Format: date-time */
+            generatedAt: string;
+            /** Format: int64 */
+            issuedBy: number;
+            /** Format: date-time */
+            issuedAt: string;
+        };
+        PdfOverview: {
+            /** Format: uuid */
+            requestId: string;
+            status: components["schemas"]["LetterStatus"];
+            /** Format: int64 */
+            requestVersion: number;
+            /** Format: uuid */
+            approvedDraftId: string | null;
+            approvedDraftVersion: number | null;
+            /** @description A PDF of the approved draft can be queued now. */
+            canPrepare: boolean;
+            activeRender: components["schemas"]["LetterRender"] | null;
+            /** @description A finished render of the approved, newest draft. */
+            issuableRender: components["schemas"]["LetterRender"] | null;
+            renders: components["schemas"]["LetterRender"][];
+            issued: components["schemas"]["IssuedLetter"] | null;
         };
     };
     responses: never;
