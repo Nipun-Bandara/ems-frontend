@@ -1068,6 +1068,268 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/engagement/dashboard/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's dashboard, built from local projections only. A card is null when its source has never been initialized; each source's freshness is in `sources` */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Dashboard"];
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/engagement/admin/dashboard/rebuilds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent rebuilds with per-source progress (SYSTEM_ADMIN) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Rebuild"][];
+                    };
+                };
+                /** @description Not SYSTEM_ADMIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Ask producers to replay their records (SYSTEM_ADMIN). One rebuild at a time */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RebuildRequest"];
+                };
+            };
+            responses: {
+                /** @description Requested */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Rebuild"];
+                    };
+                };
+                /** @description Unknown source */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not SYSTEM_ADMIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A rebuild is already running */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/engagement/admin/dashboard/rebuilds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rebuild progress (SYSTEM_ADMIN) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Rebuild"];
+                    };
+                };
+                /** @description Not SYSTEM_ADMIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unknown */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/engagement/admin/dashboard/rebuilds/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Continue unfinished sources from their last recorded cursor (SYSTEM_ADMIN) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Requested */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Rebuild"];
+                    };
+                };
+                /** @description Not SYSTEM_ADMIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unknown */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Already completed */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1374,6 +1636,164 @@ export interface components {
             todos: components["schemas"]["ImportMapping"][];
             created: number;
             skipped: number;
+        };
+        /** @enum {string} */
+        DashboardSource: "leave" | "timesheet" | "claim" | "recruitment";
+        /**
+         * @description FRESH: heard from within the window. STALE: initialized but silent past the window, values are last known. REBUILDING: a replay is running. UNINITIALIZED: no completed replay yet, so no values
+         * @enum {string}
+         */
+        SourceStatus: "FRESH" | "STALE" | "REBUILDING" | "UNINITIALIZED";
+        RebuildProgress: {
+            /** Format: int64 */
+            received: number;
+            /** Format: int64 */
+            total: number | null;
+        };
+        Freshness: {
+            source: components["schemas"]["DashboardSource"];
+            status: components["schemas"]["SourceStatus"];
+            /** Format: date-time */
+            lastHeardAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /** Format: date-time */
+            initializedAt: string | null;
+            rebuild: components["schemas"]["RebuildProgress"] | null;
+        };
+        LeaveBalance: {
+            typeId: string;
+            typeName: string;
+            year: number;
+            /** @description Decimal as text, two places */
+            entitlement: string;
+            /** @description Decimal as text, two places */
+            adjustments: string;
+            /** @description Decimal as text, two places */
+            taken: string;
+            /** @description Decimal as text, two places */
+            reserved: string;
+            /** @description Decimal as text, two places */
+            available: string;
+        };
+        LeavePeriod: {
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+        };
+        LeaveCard: {
+            year: number;
+            balances: components["schemas"]["LeaveBalance"][];
+            /** @description Awaiting the approver */
+            pending: number;
+            /** @description Approved by the approver; balance and calendar steps still running, not yet final */
+            finalizing: number;
+            /** @description Finalized approvals that have not ended */
+            upcomingApproved: number;
+            nextApproved: components["schemas"]["LeavePeriod"] | null;
+        };
+        TimesheetCard: {
+            submitted: number;
+            /** @description Rejected and not yet resubmitted */
+            returned: number;
+        };
+        Amount: {
+            currency: string;
+            /** @description Decimal as text, two places */
+            total: string;
+        };
+        ClaimCard: {
+            submitted: number;
+            submittedTotals: components["schemas"]["Amount"][];
+        };
+        VacancyCard: {
+            open: number;
+        };
+        /** @description Items awaiting the caller's review per source; null when that source is uninitialized */
+        ReviewCard: {
+            leave: number | null;
+            timesheets: number | null;
+            claims: number | null;
+        };
+        UpcomingEvent: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            location: string;
+            going: boolean;
+        };
+        EventCard: {
+            upcoming: number;
+            going: number;
+            next: components["schemas"]["UpcomingEvent"][];
+        };
+        GoalCard: {
+            activeGoals: number;
+            overdueGoals: number;
+            openTodos: number;
+            overdueTodos: number;
+            dueToday: number;
+        };
+        Dashboard: {
+            /** Format: date-time */
+            generatedAt: string;
+            timezone: string;
+            /** Format: date */
+            today: string;
+            sources: components["schemas"]["Freshness"][];
+            leave: components["schemas"]["LeaveCard"] | null;
+            timesheets: components["schemas"]["TimesheetCard"] | null;
+            claims: components["schemas"]["ClaimCard"] | null;
+            reviews: components["schemas"]["ReviewCard"];
+            vacancies: components["schemas"]["VacancyCard"] | null;
+            events: components["schemas"]["EventCard"];
+            goals: components["schemas"]["GoalCard"];
+        };
+        RebuildRequest: {
+            /** @description Default: all sources */
+            sources?: components["schemas"]["DashboardSource"][] | null;
+        };
+        RebuildSource: {
+            source: components["schemas"]["DashboardSource"];
+            /** @enum {string} */
+            state: "REQUESTED" | "RUNNING" | "COMPLETED";
+            /** Format: int64 */
+            received: number;
+            /** Format: int64 */
+            total: number | null;
+            pages: number;
+            /**
+             * Format: int64
+             * @description Projected rows the producer no longer has
+             */
+            removed: number;
+            /** Format: date-time */
+            lastProgressAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** @description No page within ems.dashboard.rebuild-stall-after; resume it */
+            stalled: boolean;
+        };
+        Rebuild: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            reason: "MANUAL" | "BOOTSTRAP";
+            /**
+             * Format: int64
+             * @description 0 for the startup bootstrap
+             */
+            requestedBy: number;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            sources: components["schemas"]["RebuildSource"][];
         };
     };
     responses: never;
