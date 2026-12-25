@@ -1362,6 +1362,325 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/letters/review/{id}/generation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** HR: generators available, generation jobs and draft versions of one request. Never includes credentials or raw provider output. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenerationOverview"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/letters/review/{id}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** HR: queue one draft generation job (TEMPLATE = deterministic, AI = AI-assisted wording, an explicit choice). Allowed from APPROVED_FOR_GENERATION, GENERATION_FAILED and DRAFT_READY. 409 if a job is already active, the version is stale, or AI drafting is not configured. HR cannot generate for their own request (403). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GenerateBody"];
+                };
+            };
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenerationOverview"];
+                    };
+                };
+                /** @description Problem */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/letters/review/{id}/drafts/{draftId}/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** HR: save edited text of the newest draft as a new immutable draft version. Every approved fact and the recipient must stay exactly as approved (400). Clears any earlier draft approval. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    draftId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["EditDraftBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenerationOverview"];
+                    };
+                };
+                /** @description Problem */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/letters/review/{id}/drafts/{draftId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** HR: explicitly approve the newest draft version. Does not issue the letter. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    draftId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VersionBody"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenerationOverview"];
+                    };
+                };
+                /** @description Problem */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Problem */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1501,7 +1820,7 @@ export interface components {
         /** @enum {string} */
         LetterType: "EMPLOYMENT_CONFIRMATION" | "SERVICE_LETTER";
         /**
-         * @description This version implements REQUESTED -> REJECTED / APPROVED_FOR_GENERATION / CANCELLED. GENERATING, DRAFT_READY, ISSUED and GENERATION_FAILED are reached by later generation and issue work.
+         * @description This version implements REQUESTED -> REJECTED / APPROVED_FOR_GENERATION / CANCELLED, and generation: APPROVED_FOR_GENERATION / GENERATION_FAILED / DRAFT_READY -> GENERATING -> DRAFT_READY or GENERATION_FAILED. ISSUED is reached by later issue work.
          * @enum {string}
          */
         LetterStatus: "REQUESTED" | "REJECTED" | "APPROVED_FOR_GENERATION" | "GENERATING" | "DRAFT_READY" | "ISSUED" | "CANCELLED" | "GENERATION_FAILED";
@@ -1633,6 +1952,92 @@ export interface components {
             active: boolean;
             /** Format: date-time */
             asOf: string;
+        };
+        /** @enum {string} */
+        GeneratorKind: "TEMPLATE" | "AI";
+        GenerateBody: {
+            /** Format: int64 */
+            version: number;
+            generator: components["schemas"]["GeneratorKind"];
+        };
+        EditDraftBody: {
+            /** Format: int64 */
+            version: number;
+            body: string;
+        };
+        GeneratorInfo: {
+            kind: components["schemas"]["GeneratorKind"];
+            label: string;
+            available: boolean;
+            model?: string | null;
+            /** @description What this generator sends outside the service. */
+            dataShared: string;
+        };
+        GenerationJob: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            requestId: string;
+            generator: components["schemas"]["GeneratorKind"];
+            /** @enum {string} */
+            status: "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED";
+            attempts: number;
+            maxAttempts: number;
+            /** Format: date-time */
+            nextAttemptAt: string;
+            /** @description Fixed failure code and message written by the service. */
+            lastError?: string | null;
+            /** Format: int64 */
+            requestedBy: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt?: string | null;
+        };
+        LetterDraft: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @enum {string} */
+            source: "TEMPLATE" | "AI" | "HR_EDIT";
+            /** @description True for AI drafts and HR edits of them. */
+            aiAssisted: boolean;
+            generatorId: string;
+            model?: string | null;
+            /** Format: uuid */
+            templateId: string;
+            templateVersion: number;
+            /** Format: uuid */
+            basedOnDraftId?: string | null;
+            /** @description Letter text with the approved facts filled in; {{letter.date}} is filled at issue. */
+            body: string;
+            /**
+             * Format: int64
+             * @description 0 = system
+             */
+            createdBy: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            approvedBy?: number | null;
+            /** Format: date-time */
+            approvedAt?: string | null;
+        };
+        GenerationOverview: {
+            /** Format: uuid */
+            requestId: string;
+            status: components["schemas"]["LetterStatus"];
+            /** Format: int64 */
+            requestVersion: number;
+            generators: components["schemas"]["GeneratorInfo"][];
+            activeJob?: components["schemas"]["GenerationJob"] | null;
+            jobs: components["schemas"]["GenerationJob"][];
+            /** @description Newest first. */
+            drafts: components["schemas"]["LetterDraft"][];
+            /** Format: uuid */
+            currentDraftId?: string | null;
+            /** Format: uuid */
+            approvedDraftId?: string | null;
         };
     };
     responses: never;
