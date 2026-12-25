@@ -7,6 +7,7 @@ import { useAuth } from "@/app/context/AuthContext";
 import { FactsTable } from "../facts";
 import { LetterStatusBadge } from "../status";
 import { DraftPanel } from "./drafts";
+import { IssuedSection, PdfPanel } from "./issue";
 import {
   STATUS, TYPE_LABEL, errorMessage, errorStatus, factLabel, isLetterId, lettersApi, useLetter, useLetterMutation, usePermissions, when,
   type LetterRequest,
@@ -40,9 +41,6 @@ export default function LetterDetail({ id }: { id: string }) {
             <LetterStatusBadge status={r.status} />
           </div>
           <p className="text-sm">{STATUS[r.status].explain}</p>
-          {STATUS[r.status].later && <p className="text-sm text-textSecondary">
-            Issuing the letter is not available yet; it will appear here once it is.
-          </p>}
         </div>
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
           {!own && <><dt className="text-textSecondary">Employee</dt><dd>#{r.ownerUserId}</dd></>}
@@ -57,7 +55,9 @@ export default function LetterDetail({ id }: { id: string }) {
           : <FactsTable snapshot={r.requestedFacts} title="Facts on record when requested" pending={r.status === "REQUESTED"} />}
         {own && (r.status === "REQUESTED" || r.status === "APPROVED_FOR_GENERATION") && <CancelButton request={r} />}
         {!own && permissions.data?.reviewer && r.status === "REQUESTED" && <ReviewPanel request={r} />}
+        <IssuedSection request={r} />
         {!own && permissions.data?.reviewer && DRAFTABLE.includes(r.status) && <DraftPanel request={r} />}
+        {!own && permissions.data?.reviewer && r.status === "DRAFT_READY" && <PdfPanel request={r} />}
         {permissions.data?.reviewer && own && r.status === "REQUESTED" && <p className="text-sm text-textSecondary">Another HR reviewer must review your own request.</p>}
         <History request={r} />
       </article>}

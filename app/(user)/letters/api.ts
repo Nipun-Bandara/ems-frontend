@@ -15,14 +15,18 @@ export type GenerationOverview = S["GenerationOverview"];
 export type LetterDraft = S["LetterDraft"];
 export type GenerationJob = S["GenerationJob"];
 export type GeneratorKind = S["GeneratorKind"];
+export type PdfOverview = S["PdfOverview"];
+export type LetterRender = S["LetterRender"];
+export type IssuedLetter = S["IssuedLetter"];
+export type SignedLink = S["Download"];
 
 export const TYPE_LABEL: Record<LetterType, string> = {
   EMPLOYMENT_CONFIRMATION: "Employment confirmation",
   SERVICE_LETTER: "Service letter",
 };
 
-/** What each status means for the employee, including the ones later generation work will use. */
-export const STATUS: Record<LetterStatus, { label: string; explain: string; later?: boolean }> = {
+/** What each status means for the employee. A draft is never the issued letter. */
+export const STATUS: Record<LetterStatus, { label: string; explain: string }> = {
   REQUESTED: { label: "Waiting for HR review", explain: "HR will check the details and approve or reject the request." },
   REJECTED: { label: "Rejected", explain: "HR rejected this request. The reason is shown below." },
   APPROVED_FOR_GENERATION: {
@@ -30,8 +34,11 @@ export const STATUS: Record<LetterStatus, { label: string; explain: string; late
     explain: "HR approved the request with the facts shown. HR will prepare a draft of the letter next.",
   },
   GENERATING: { label: "Draft being prepared", explain: "A draft of the letter is being prepared for HR to check." },
-  DRAFT_READY: { label: "Draft ready for HR", explain: "A draft is ready for HR to check and approve. Issuing the letter comes after that.", later: true },
-  ISSUED: { label: "Issued", explain: "The letter has been issued.", later: true },
+  DRAFT_READY: {
+    label: "Draft ready for HR",
+    explain: "A draft is with HR to check, approve and issue. It is not the final letter yet.",
+  },
+  ISSUED: { label: "Issued", explain: "The letter has been issued. You can download the issued PDF below." },
   CANCELLED: { label: "Cancelled", explain: "This request was cancelled." },
   GENERATION_FAILED: { label: "Draft failed", explain: "The draft could not be prepared. HR will try again." },
 };
@@ -74,6 +81,17 @@ export const lettersApi = {
   approveDraft: async ({ id, draftId, version }: { id: string; draftId: string; version: number }) =>
     (await api.post<GenerationOverview>(
       `/documents/letters/review/${encodeURIComponent(id)}/drafts/${encodeURIComponent(draftId)}/approve`, { version })).data,
+  pdf: async (id: string) => (await api.get<PdfOverview>(`/documents/letters/review/${encodeURIComponent(id)}/pdf`)).data,
+  preparePdf: async ({ id, version, draftId }: { id: string; version: number; draftId: string }) =>
+    (await api.post<PdfOverview>(`/documents/letters/review/${encodeURIComponent(id)}/pdf`, { version, draftId })).data,
+  previewPdf: async ({ id, renderId }: { id: string; renderId: string }) =>
+    (await api.get<SignedLink>(
+      `/documents/letters/review/${encodeURIComponent(id)}/pdf/${encodeURIComponent(renderId)}/preview`)).data,
+  issue: async ({ id, version, renderId }: { id: string; version: number; renderId: string }) =>
+    (await api.post<PdfOverview>(`/documents/letters/review/${encodeURIComponent(id)}/issue`, { version, renderId })).data,
+  issued: async (id: string) => (await api.get<IssuedLetter>(`/documents/letters/${encodeURIComponent(id)}/issued`)).data,
+  downloadIssued: async (id: string) =>
+    (await api.get<SignedLink>(`/documents/letters/${encodeURIComponent(id)}/issued/download`)).data,
 };
 
 const root = (user?: string) => ["letters", user] as const;
@@ -122,6 +140,32 @@ export function useGeneration(id: string, enabled: boolean) {
     enabled: !!user && enabled && isLetterId(id),
     refetchInterval: (q) => (q.state.data?.activeJob || q.state.data?.status === "GENERATING" ? 2000 : false),
   });
+}
+
+/** HR only. Polls while a PDF is queued or being rendered. */
+export function usePdf(id: string, enabled: boolean) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: [...root(user?.id), "pdf", id],
+    queryFn: () => lettersApi.pdf(id),
+    enabled: !!user && enabled && isLetterId(id),
+    refetchInterval: (q) => (q.state.data?.activeRender ? 2000 : false),
+  });
+}
+
+/** Owner and HR: the issued version, once the letter is issued. */
+export function useIssued(id: string, enabled: boolean) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: [...root(user?.id), "issued", id],
+    queryFn: () => lettersApi.issued(id),
+    enabled: !!user && enabled && isLetterId(id),
+  });
+}
+
+/** Signed links are fetched on demand (authorized and audited server-side) and never cached. */
+export function useSignedLink<T>(fn: (input: T) => Promise<SignedLink>) {
+  return useMutation({ mutationFn: fn });
 }
 
 /** Any change refreshes every letter query: lists, detail, review queue and drafts. */
