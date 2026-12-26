@@ -238,7 +238,7 @@ export interface components {
          * @description Relative frontend path; never an external URL
          * @enum {string}
          */
-        TargetPath: "/leave-management" | "/timesheets" | "/timesheets/review" | "/claims" | "/claims/review" | "/referrals" | "/events";
+        TargetPath: "/leave-management" | "/timesheets" | "/timesheets/review" | "/claims" | "/claims/review" | "/referrals" | "/events" | "/letters" | "/letters/review";
         Notification: {
             /** Format: uuid */
             id: string;

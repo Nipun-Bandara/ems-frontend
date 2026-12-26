@@ -5,10 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "gen:api": "openapi-typescript http://localhost:8080/v3/api-docs -o app/types/api.d.ts",
+    "gen:api": "node scripts/contracts.mjs gen",
     "start": "next start",
     "lint": "eslint",
-    "gen:api:employee": "openapi-typescript ../ems-backend/docs/openapi/employee-profile.json -o app/types/employee-api.d.ts"
+    "contracts:sync": "node scripts/contracts.mjs sync",
+    "contracts:gen": "node scripts/contracts.mjs gen",
+    "contracts:check": "node scripts/contracts.mjs check"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

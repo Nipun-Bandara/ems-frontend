@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import api, { type ApiError } from "@/app/lib/axios";
 import { useAuth } from "@/app/context/AuthContext";
-import type { components } from "./contract";
+import type { components } from "@/app/types/contracts/document";
 
 type S = components["schemas"];
 export type Document = S["Document"];

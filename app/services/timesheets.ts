@@ -1,5 +1,5 @@
 import api from "@/app/lib/axios";
-import type { components } from "./timesheets-api";
+import type { components } from "@/app/types/contracts/timesheet";
 
 export type Sheet = components["schemas"]["Sheet"];
 export type Entry = components["schemas"]["Entry"];

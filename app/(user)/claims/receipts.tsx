@@ -6,7 +6,7 @@ import api from "@/app/lib/axios";
 import { useAuth } from "@/app/context/AuthContext";
 import { useFileUpload } from "@/app/hooks/useFileUpload";
 import { Button } from "@/app/components/ui/Button";
-import type { components } from "./contract";
+import type { components } from "@/app/types/contracts/claim";
 
 type Receipt = components["schemas"]["Receipt"];
 type Download = components["schemas"]["ReceiptDownload"];

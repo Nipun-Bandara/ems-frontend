@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api, { type ApiError } from "@/app/lib/axios";
-import type { components } from "@/app/types/employee-api";
+import type { components } from "@/app/types/contracts/employee";
 
 export type EmployeeProfile = components["schemas"]["EmployeeProfile"];
 export type UpdateEmployeeProfile = components["schemas"]["UpdateEmployeeProfileRequest"];

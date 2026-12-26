@@ -1,5 +1,5 @@
 import api from "@/app/lib/axios";
-import type { components } from "./contract";
+import type { components } from "@/app/types/contracts/timesheet";
 export type Session = components["schemas"]["AttendanceSession"];
 export type Correction = components["schemas"]["AttendanceCorrection"];
 const root = "/timesheets/attendance";

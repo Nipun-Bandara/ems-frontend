@@ -1,5 +1,5 @@
 import api from "@/app/lib/axios";
-import type { components } from "../vacancies/contract";
+import type { components } from "@/app/types/contracts/recruitment";
 
 type S = components["schemas"];
 export type Cv = S["Cv"];

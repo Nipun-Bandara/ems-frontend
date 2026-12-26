@@ -34,3 +34,38 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  contracts:
+    name: API contract drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Only the contract files of the backend's integration branch; no server, no build.
+      # The repository is public, so the default token is enough.
+      - name: Check out backend contracts
+        uses: actions/checkout@v4
+        with:
+          repository: Nipun-Bandara/ems-backend
+          ref: development
+          path: .ems-backend
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /contracts/
+            /docs/openapi/
+            /*/api/
+            /*/openapi.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      # Fails if contracts/openapi differs from the backend's, or if app/types/contracts is not
+      # exactly what those contracts generate. Fix: npm run contracts:sync && npm run contracts:gen.
+      - name: Contracts and generated types are in sync
+        run: npm run contracts:check -- --require-backend
+        env:
+          EMS_BACKEND_DIR: .ems-backend

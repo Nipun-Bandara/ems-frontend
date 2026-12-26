@@ -6,7 +6,7 @@ import api, { type ApiError } from "@/app/lib/axios";
 import { useFileUpload } from "@/app/hooks/useFileUpload";
 import { employeeProfileKey } from "@/app/hooks/useEmployeeProfile";
 import Modal from "../../organization/_components/Modal";
-import type { components } from "@/app/types/employee-api";
+import type { components } from "@/app/types/contracts/employee";
 
 type Section = "skills" | "education" | "experience";
 type Entry = components["schemas"]["EmployeeSkill"] | components["schemas"]["EmployeeEducation"] | components["schemas"]["EmployeeExperience"];

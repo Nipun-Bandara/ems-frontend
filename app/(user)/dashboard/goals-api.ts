@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/
 import { toast } from "sonner";
 import api, { type ApiError } from "@/app/lib/axios";
 import { useAuth } from "@/app/context/AuthContext";
-import type { components } from "./contract";
+import type { components } from "@/app/types/contracts/engagement";
 
 type S = components["schemas"];
 export type Goal = S["Goal"];
