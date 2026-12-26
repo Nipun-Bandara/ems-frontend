@@ -1,4 +1,7 @@
 import type { NextResponse } from "next/server";
+import type { components } from "@/app/types/contracts/identity";
+
+type IdentitySchemas = components["schemas"];
 
 /**
  * The session cookies and the server-side call to the gateway that mints them.
@@ -52,19 +55,14 @@ const baseCookieOptions = {
 export const GATEWAY_URL =
   process.env.GATEWAY_INTERNAL_URL ?? process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:8080";
 
-/** The shape identity-service's AuthResponse comes back as. */
-export interface GatewayAuthResponse {
-  token: string | null;
-  refreshToken: string | null;
-  userId: number;
-  email: string;
-  username: string;
-  departmentId: number | null;
-  departmentName: string | null;
-  roles: string[];
-  isBanned: boolean | null;
-  emailVerified: boolean | null;
-}
+/**
+ * The shape identity-service's AuthResponse comes back as, generated from its contract
+ * (contracts/openapi/identity.json; `npm run contracts:gen`).
+ */
+export type GatewayAuthResponse = IdentitySchemas["AuthResponse"];
+
+/** ems-common's ErrorResponse, as every service returns it. */
+type GatewayErrorResponse = IdentitySchemas["ErrorResponse"];
 
 /**
  * What a route handler is allowed to hand back to the browser: the same payload minus the two
@@ -163,12 +161,8 @@ export async function callGateway(
  * password-reset codes, and losing it would break those screens.
  */
 export function gatewayError(body: unknown, status: number) {
-  const payload = (body ?? {}) as {
-    status?: number;
-    error?: string;
-    message?: string;
-    code?: string;
-  };
+  // Partial: a proxy or the gateway itself may answer with less than a service would.
+  const payload = (body ?? {}) as Partial<GatewayErrorResponse>;
 
   return {
     status: payload.status ?? status,

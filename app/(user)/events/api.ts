@@ -1,5 +1,5 @@
 import api from "@/app/lib/axios";
-import type { components } from "./contract";
+import type { components } from "@/app/types/contracts/engagement";
 
 type S = components["schemas"];
 export type Event = S["Event"];

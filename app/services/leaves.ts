@@ -1,5 +1,5 @@
 import api from "@/app/lib/axios";
-import type { components } from "@/app/types/leave-api";
+import type { components } from "@/app/types/contracts/leave";
 export type LeaveType = components["schemas"]["LeaveType"];
 export type TypeInput = components["schemas"]["TypeInput"];
 export type Balance = components["schemas"]["Balance"];

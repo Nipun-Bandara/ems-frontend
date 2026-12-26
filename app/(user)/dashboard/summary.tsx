@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import api, { type ApiError } from "@/app/lib/axios";
 import { useAuth } from "@/app/context/AuthContext";
-import type { components } from "./contract";
+import type { components } from "@/app/types/contracts/engagement";
 
 type S = components["schemas"];
 export type Dashboard = S["Dashboard"];

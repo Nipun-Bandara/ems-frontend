@@ -1,17 +1,23 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import api, { type ApiError } from "@/app/lib/axios";
 import { useAuth } from "@/app/context/AuthContext";
-import type { components } from "./contract";
+import type { components } from "@/app/types/contracts/notification";
 
 type S = components["schemas"];
 export type Notification = S["Notification"];
 export type NotificationPage = S["NotificationPage"];
 export type TargetPath = S["TargetPath"];
 
-/** The only links a notification may open: the backend contract's enum, checked again here. */
-const TARGETS: ReadonlySet<string> = new Set<TargetPath>([
-  "/leave-management", "/timesheets", "/timesheets/review", "/claims", "/claims/review", "/referrals", "/events",
-]);
+/**
+ * The only links a notification may open: the backend contract's enum, checked again here.
+ * `satisfies Record<TargetPath, true>` makes typecheck fail when the contract adds or drops a
+ * target, so this list cannot silently fall behind it (letters once did).
+ */
+const TARGET_PATHS = {
+  "/leave-management": true, "/timesheets": true, "/timesheets/review": true, "/claims": true,
+  "/claims/review": true, "/referrals": true, "/events": true, "/letters": true, "/letters/review": true,
+} as const satisfies Record<TargetPath, true>;
+const TARGETS: ReadonlySet<string> = new Set(Object.keys(TARGET_PATHS));
 
 export function safeTarget(path: unknown): TargetPath | null {
   return typeof path === "string" && TARGETS.has(path) ? (path as TargetPath) : null;
