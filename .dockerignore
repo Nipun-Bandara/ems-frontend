@@ -1,0 +1,16 @@
+# Keep the build context to what `next build` needs. Above all, no .env* file may reach the
+# image: configuration is supplied at runtime by the deployment (deploy/k8s in ems-backend).
+.env*
+.git
+.github
+node_modules
+.next
+out
+coverage
+test-results
+playwright-report
+e2e
+*.tsbuildinfo
+*.pem
+Dockerfile
+.dockerignore
