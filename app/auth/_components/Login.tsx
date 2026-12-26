@@ -93,7 +93,7 @@ export default function Login({ onSwitchToSignup }: LoginProps) {
         )}
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-textSecondary mb-1.5">
+            <label htmlFor="login-email" className="block text-sm font-medium text-textSecondary mb-1.5">
               Email
             </label>
             <div className="relative group">
@@ -101,7 +101,9 @@ export default function Login({ onSwitchToSignup }: LoginProps) {
                 <Mail className="h-5 w-5" />
               </div>
               <input
+                id="login-email"
                 type="email"
+                autoComplete="email"
                 {...register('email')}
                 className={`block w-full pl-10 pr-3 py-3 border rounded-xl bg-backgroundSecondary text-textPrimary placeholder-textSecondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.email
                   ? 'border-red-500'
@@ -116,7 +118,7 @@ export default function Login({ onSwitchToSignup }: LoginProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-textSecondary mb-1.5">
+            <label htmlFor="login-password" className="block text-sm font-medium text-textSecondary mb-1.5">
               Password
             </label>
             <div className="relative group">
@@ -124,7 +126,9 @@ export default function Login({ onSwitchToSignup }: LoginProps) {
                 <Lock className="h-5 w-5" />
               </div>
               <input
+                id="login-password"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 {...register('password')}
                 className={`block w-full pl-10 pr-12 py-3 border rounded-xl bg-backgroundSecondary text-textPrimary placeholder-textSecondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all ${errors.password
                   ? 'border-red-500'
@@ -135,6 +139,7 @@ export default function Login({ onSwitchToSignup }: LoginProps) {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-textPrimary hover:text-hoverPrimary transition-colors"
                 tabIndex={-1}
               >
