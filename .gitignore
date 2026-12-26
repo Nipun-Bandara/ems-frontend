@@ -45,3 +45,9 @@ next-env.d.ts
 
 # idea
 .idea/
+
+# Playwright e2e (docs/testing.md)
+/e2e/.stack/
+/e2e/.auth/
+/test-results/
+/playwright-report/

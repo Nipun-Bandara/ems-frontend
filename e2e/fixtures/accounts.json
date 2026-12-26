@@ -1,0 +1,50 @@
+{
+  "_comment": "Role-specific accounts for the disposable e2e stack only (docs/testing.md). Test values: they exist nowhere but the ems-e2e containers, which keep everything in tmpfs.",
+  "password": "E2e-Only-Passw0rd!",
+  "department": "E2E Engineering",
+  "project": "E2E Platform",
+  "accounts": {
+    "admin": {
+      "email": "admin@e2e.test",
+      "username": "e2e-admin",
+      "firstName": "Ada",
+      "lastName": "Admin",
+      "role": "SYSTEM_ADMIN"
+    },
+    "hr": {
+      "email": "hr@e2e.test",
+      "username": "e2e-hr",
+      "firstName": "Hana",
+      "lastName": "Hr",
+      "role": "HR_MANAGER"
+    },
+    "head": {
+      "email": "head@e2e.test",
+      "username": "e2e-head",
+      "firstName": "Hugo",
+      "lastName": "Head",
+      "role": "DEPARTMENT_HEAD"
+    },
+    "alice": {
+      "email": "alice@e2e.test",
+      "username": "e2e-alice",
+      "firstName": "Alice",
+      "lastName": "Employee",
+      "role": "EMPLOYEE",
+      "manager": "head"
+    },
+    "bob": {
+      "email": "bob@e2e.test",
+      "username": "e2e-bob",
+      "firstName": "Bob",
+      "lastName": "Employee",
+      "role": "EMPLOYEE",
+      "manager": "head"
+    }
+  },
+  "leave": {
+    "typeCode": "ANNUAL",
+    "typeName": "Annual leave",
+    "days": 14
+  }
+}

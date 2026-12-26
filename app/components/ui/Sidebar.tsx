@@ -9,6 +9,7 @@ interface Links {
   label: string;
   href: string;
   icon: React.JSX.Element | React.ReactNode;
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 }
 
 interface SidebarContextProps {
@@ -165,6 +166,10 @@ export const SidebarLink = ({
   return (
     <Link
       href={link.href}
+      // The visible label is display:none while the sidebar is collapsed, which would leave an
+      // icon-only link with no accessible name; the label is always the link's name.
+      aria-label={link.label}
+      onClick={link.onClick}
       className={cn(
         "flex items-center justify-start gap-2 rounded-md px-3 py-2 transition-colors hover:bg-hoverPrimary",
         className

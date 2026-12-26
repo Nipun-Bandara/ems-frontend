@@ -10,7 +10,15 @@
     "lint": "eslint",
     "contracts:sync": "node scripts/contracts.mjs sync",
     "contracts:gen": "node scripts/contracts.mjs gen",
-    "contracts:check": "node scripts/contracts.mjs check"
+    "contracts:check": "node scripts/contracts.mjs check",
+    "e2e:build": "node e2e/stack/stack.mjs build",
+    "e2e:up": "node e2e/stack/stack.mjs up",
+    "e2e:up:core": "E2E_SERVICES=core node e2e/stack/stack.mjs up",
+    "e2e:reset": "node e2e/stack/stack.mjs reset",
+    "e2e:status": "node e2e/stack/stack.mjs status",
+    "e2e:down": "node e2e/stack/stack.mjs down",
+    "e2e:smoke": "playwright test --grep @smoke",
+    "e2e:full": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
@@ -37,6 +45,7 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.2.4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -44,6 +53,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "openapi-typescript": "^7.13.0",
+    "pdf-lib": "^1.17.1",
     "shadcn": "^4.20.1",
     "tailwindcss": "^4.2.4",
     "typescript": "^5"

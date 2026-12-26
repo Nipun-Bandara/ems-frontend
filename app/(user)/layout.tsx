@@ -19,7 +19,7 @@ export default function DashboardLayout({
 }: {
     children: React.ReactNode;
 }) {
-    const { user, isLoading } = useAuth();
+    const { user, isLoading, logout } = useAuth();
     const router = useRouter();
 
     useEffect(() => {
@@ -43,6 +43,11 @@ export default function DashboardLayout({
             icon: item.id === "notifications"
                 ? <NotificationNavIcon />
                 : <IconComp className="h-5 w-5 shrink-0 text-textPrimary" />,
+            // Logout must end the session server-side (BFF /api/auth/logout revokes the refresh
+            // token and clears both cookies), not just navigate to the sign-in page.
+            onClick: item.id === "logout"
+                ? (event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); void logout(); }
+                : undefined,
         };
     });
 
@@ -70,6 +75,7 @@ interface Link {
     label: string;
     href: string;
     icon: React.JSX.Element | React.ReactNode;
+    onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 }
 
 interface SidebarContentProps {
