@@ -4,7 +4,7 @@ import { pageAs, requireServices } from "../../support/stack";
 
 requireServices("engagement");
 
-test("a goal and its progress persist across reloads and a new session", async ({ browser }) => {
+test("a goal and its progress persist across reloads and a new session", { tag: "@staging" }, async ({ browser }) => {
   const title = `e2e goal ${Date.now()}`;
   const alice = await pageAs(browser, "alice", "/dashboard");
   const goals = alice.getByRole("region", { name: "My goals" });

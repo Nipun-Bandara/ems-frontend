@@ -1,0 +1,98 @@
+# The role-based browser suite against the staging URL (docs/cd.md, "Staging").
+#
+# ems-backend's "Promote to staging" workflow calls this from ems-frontend's staging branch once
+# a release is deployed there but not yet recorded: the promotion is recorded only if this
+# passes. It also runs by hand against staging. The suite runs at the frontend commit of the
+# release under test, so tests and UI match. Nothing is reset or seeded: the five role accounts
+# exist in staging already (E2E_STAGING_ACCOUNTS, a secret of the `staging-browser` environment
+# of the calling repository). This job receives no cloud or deployment credentials.
+name: Staging browser suite
+
+on:
+  workflow_call:
+    inputs:
+      frontend_sha:
+        description: ems-frontend commit to test (the release manifest's frontend.sha)
+        type: string
+        required: true
+      base_url:
+        description: staging URL (https)
+        type: string
+        required: true
+      grep:
+        description: tests to run (@staging = the promotion suite, @rehearsal = sign-in plus a core workflow)
+        type: string
+        default: "@staging"
+      evidence_name:
+        description: name of the uploaded report artifact
+        type: string
+        default: staging-browser
+  workflow_dispatch:
+    inputs:
+      frontend_sha:
+        description: ems-frontend commit to test
+        required: true
+      base_url:
+        description: staging URL (https)
+        required: true
+      grep:
+        description: "@staging or @rehearsal"
+        default: "@staging"
+      evidence_name:
+        description: name of the uploaded report artifact
+        default: staging-browser
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Playwright ${{ inputs.grep }} against ${{ inputs.base_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: staging-browser
+    steps:
+      - name: Inputs and prerequisites
+        env:
+          FRONTEND_SHA: ${{ inputs.frontend_sha }}
+          BASE_URL: ${{ inputs.base_url }}
+          ACCOUNTS: ${{ secrets.E2E_STAGING_ACCOUNTS }}
+        run: |
+          [[ "$FRONTEND_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::frontend_sha must be a full commit SHA: $FRONTEND_SHA"; exit 1; }
+          [[ "$BASE_URL" == https://* ]] || { echo "::error::base_url must be the https staging URL: $BASE_URL"; exit 1; }
+          [ -n "$ACCOUNTS" ] || { echo "::error title=Staging accounts missing::set secret E2E_STAGING_ACCOUNTS in the 'staging-browser' environment (docs/cd.md, Staging)"; exit 1; }
+
+      # Explicit repository: when ems-backend calls this workflow, the default would be ems-backend.
+      - uses: actions/checkout@v4
+        with:
+          repository: Nipun-Bandara/ems-frontend
+          ref: ${{ inputs.frontend_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser suite
+        env:
+          E2E_TARGET: staging
+          E2E_BASE_URL: ${{ inputs.base_url }}
+          E2E_STAGING_ACCOUNTS: ${{ secrets.E2E_STAGING_ACCOUNTS }}
+          GREP: ${{ inputs.grep }}
+        run: npx playwright test --grep "$GREP"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ inputs.evidence_name }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 90

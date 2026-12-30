@@ -6,7 +6,7 @@ import { pageAs, requireServices } from "../../support/stack";
 
 requireServices("claim");
 
-test("employee files a receipt-backed claim and the manager approves it after opening the receipt", async ({ browser }) => {
+test("employee files a receipt-backed claim and the manager approves it after opening the receipt", { tag: "@staging" }, async ({ browser }) => {
   const receipt = tinyPdf("Taxi receipt 2500 LKR");
   const alice = await pageAs(browser, "alice", "/claims");
   alice.on("dialog", (d) => d.accept());

@@ -30,6 +30,8 @@ async function waitForStatus(page: import("@playwright/test").Page, reason: stri
   }).toPass({ timeout: 90_000, intervals: [1_000, 2_000] });
 }
 
+// Not @staging: fixed weeks and a finite balance cannot repeat on a persistent environment, and
+// the forced-failure case needs the e2e stack's fault hook.
 test.describe("leave", { tag: "@smoke" }, () => {
   test("employee submits, manager approves, and the balance is charged", async ({ browser }) => {
     const alice = await as(browser, "alice");
