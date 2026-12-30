@@ -1,0 +1,159 @@
+# Build once, deploy development: the frontend half (docs/cd.md).
+#
+# Every merge into development builds the production image once, scans it, publishes it to GHCR
+# by digest, labelled with this commit, and hands that exact digest and SHA to ems-backend's
+# Release workflow. That workflow writes the shared release manifest (both repositories' SHAs,
+# every image digest, contract evidence), deploys it to development and smoke-tests the
+# cookie-based sign-in through this frontend. Staging and production promote the same digest.
+name: Release
+
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+
+concurrency:
+  group: release-development
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io/nipun-bandara/ems
+  # Trivy 0.77.0, pinned by digest; the same image and policy as ems-backend's build.sh.
+  TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  TRIVY_SEVERITY: HIGH,CRITICAL
+
+jobs:
+  image:
+    name: Build, scan, publish the frontend image
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.publish.outputs.digest }}
+    env:
+      TRIVY_CACHE_DIR: ${{ github.workspace }}/.trivy-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # The checks the PR passed, on the merged result (next build alone does not typecheck).
+      - name: Lint and typecheck
+        run: |
+          npm ci --no-audit --no-fund
+          npx eslint .
+          npx tsc --noEmit
+
+      - name: Build image
+        id: build
+        run: |
+          docker build \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/Nipun-Bandara/ems-frontend" \
+            --label "io.ems.image=ems-frontend" \
+            -t "$REGISTRY/ems-frontend:sha-$GITHUB_SHA" .
+
+      - id: day
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .trivy-cache
+          key: trivy-db-${{ steps.day.outputs.date }}
+          restore-keys: trivy-db-
+
+      # HIGH or CRITICAL vulnerabilities with a fixed version fail the release (nothing is pushed),
+      # unless .github/trivy-baseline.yaml accepts that finding and has not expired.
+      - name: Scan image
+        id: scan
+        run: |
+          mkdir -p "$TRIVY_CACHE_DIR" scan
+          # The scan baseline: findings accepted until a date (docs/cd.md); new ones still fail.
+          baseline=(); [ -f .github/trivy-baseline.yaml ] && baseline=(-v "$PWD/.github/trivy-baseline.yaml:/baseline.yaml:ro")
+          ignore=(); [ -f .github/trivy-baseline.yaml ] && ignore=(--ignorefile /baseline.yaml)
+          rc=0
+          docker run --rm -u "$(id -u):$(stat -c %g /var/run/docker.sock)" -v /var/run/docker.sock:/var/run/docker.sock:ro -v "$TRIVY_CACHE_DIR:/cache" \
+            -v "$PWD/scan:/out" "${baseline[@]}" "$TRIVY_IMAGE" image "${ignore[@]}" --cache-dir /cache --quiet --scanners vuln --severity "$TRIVY_SEVERITY" \
+            --ignore-unfixed --exit-code 1 --format json --output /out/ems-frontend.json \
+            "$REGISTRY/ems-frontend:sha-$GITHUB_SHA" || rc=$?
+          python3 - "$rc" <<'EOF'
+          import json, os, sys
+          report = json.load(open("scan/ems-frontend.json"))
+          vulns = [(r.get("Target"), v) for r in report.get("Results") or [] for v in r.get("Vulnerabilities") or []]
+          lines = [f"{v['Severity']:8} {v['VulnerabilityID']:20} {v['PkgName']} {v.get('InstalledVersion')} -> fixed in {v.get('FixedVersion')} ({t})"
+                   for t, v in vulns]
+          print("\n".join(lines) if lines else "scan passed: no fixable HIGH/CRITICAL vulnerabilities")
+          if lines and os.environ.get("GITHUB_STEP_SUMMARY"):
+              open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("### Image scan findings\n\n```\n" + "\n".join(lines[:40]) + "\n```\n")
+          sys.exit(0 if int(sys.argv[1]) == 0 else 1)
+          EOF
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The digest is read back from the push, never from a local build; `development` then
+      # marks it as the newest frontend built from development.
+      - name: Publish
+        id: publish
+        run: |
+          docker push -q "$REGISTRY/ems-frontend:sha-$GITHUB_SHA" >/dev/null
+          ref=$(docker image inspect "$REGISTRY/ems-frontend:sha-$GITHUB_SHA" \
+            --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep "^$REGISTRY/ems-frontend@sha256:" | head -1)
+          [ -n "$ref" ] || { echo "no registry digest for the pushed image" >&2; exit 1; }
+          docker tag "$REGISTRY/ems-frontend:sha-$GITHUB_SHA" "$REGISTRY/ems-frontend:development"
+          docker push -q "$REGISTRY/ems-frontend:development" >/dev/null
+          digest=${ref#*@}
+          printf '{"image": "ems-frontend", "ref": "%s", "digest": "%s", "source": "%s"}\n' "$ref" "$digest" "$GITHUB_SHA" > frontend-image.json
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "published $ref"
+          [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "Published \`$ref\` from \`$GITHUB_SHA\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-image
+          path: frontend-image.json
+          retention-days: 90
+
+  release:
+    name: Release with the backend (ems-backend Release workflow)
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prerequisites
+        env:
+          APP_ID: ${{ vars.EMS_RELEASE_APP_ID }}
+          APP_KEY: ${{ secrets.EMS_RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "::error title=Release prerequisites missing::set variable EMS_RELEASE_APP_ID and secret EMS_RELEASE_APP_PRIVATE_KEY (docs/cd.md); the image is published but not released"
+            exit 1
+          fi
+
+      # A one-hour installation token of the release GitHub App, limited to starting workflows
+      # in ems-backend; no long-lived personal token is stored.
+      - uses: actions/create-github-app-token@v1
+        id: token
+        with:
+          app-id: ${{ vars.EMS_RELEASE_APP_ID }}
+          private-key: ${{ secrets.EMS_RELEASE_APP_PRIVATE_KEY }}
+          owner: Nipun-Bandara
+          repositories: ems-backend
+
+      - name: Start the backend Release workflow
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+        run: |
+          gh workflow run release.yml -R Nipun-Bandara/ems-backend --ref development \
+            -f frontend_sha="$GITHUB_SHA" -f frontend_digest="$DIGEST"
+          echo "Started ems-backend Release for ems-frontend \`$GITHUB_SHA\` (\`$DIGEST\`)." >> "$GITHUB_STEP_SUMMARY"

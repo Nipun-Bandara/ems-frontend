@@ -17,7 +17,7 @@
 # Shutdown: node is PID 1 and receives SIGTERM directly; Next.js finishes in-flight requests
 # before exiting. Give the pod a termination grace period longer than the drain.
 
-ARG NODE_VERSION=24.21.0
+ARG NODE_VERSION=24.24.0
 
 # --- Dependencies (dev included: next build needs the toolchain) -------------
 FROM node:${NODE_VERSION}-bookworm-slim AS deps
@@ -37,6 +37,13 @@ RUN npm run build \
 # --- Runtime ----------------------------------------------------------------
 FROM node:${NODE_VERSION}-bookworm-slim AS runtime
 WORKDIR /app
+
+# The server runs `node` directly (CMD below), so the package managers the base image bundles
+# (npm with its own dependency tree, npx, corepack, yarn) are dead weight here and only add
+# vulnerabilities to scan (docs/cd.md, "The scan baseline"). The deps and build stages keep them.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
