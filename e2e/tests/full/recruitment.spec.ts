@@ -5,7 +5,7 @@ import { pageAs, requireServices } from "../../support/stack";
 
 requireServices("recruitment", "org");
 
-test("HR opens a vacancy and an employee can read it", async ({ browser }) => {
+test("HR opens a vacancy and an employee can read it", { tag: ["@staging", "@rehearsal"] }, async ({ browser }) => {
   const title = `E2E Engineer ${Date.now()}`;
   const hr = await pageAs(browser, "hr", "/vacancy-management");
   hr.on("dialog", (d) => d.accept());

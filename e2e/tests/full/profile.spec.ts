@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { seeded, storageState } from "../../support/accounts";
 import { tinyPdf } from "../../support/files";
 
-test.describe("profile", () => {
+test.describe("profile", { tag: "@staging" }, () => {
   test.use({ storageState: storageState("alice") });
 
   test("employee uploads a CV and gets the same file back through a signed link", async ({ page }) => {

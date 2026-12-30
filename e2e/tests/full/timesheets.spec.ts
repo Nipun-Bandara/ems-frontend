@@ -5,6 +5,7 @@ import { pageAs, requireServices } from "../../support/stack";
 
 requireServices("timesheet", "org");
 
+// Not @staging: a week can be submitted once, so it cannot repeat on a persistent environment.
 test("employee submits a week and the manager approves it from the review inbox", async ({ browser }) => {
   // Next week: project membership is effective from the day the stack was seeded, so every day
   // of a later week is bookable however long ago that was.

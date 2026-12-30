@@ -25,6 +25,8 @@ export default defineConfig({
     : [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3300",
+    // Only a local rehearsal against a self-signed staging certificate sets this.
+    ignoreHTTPSErrors: process.env.E2E_IGNORE_HTTPS_ERRORS === "true",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

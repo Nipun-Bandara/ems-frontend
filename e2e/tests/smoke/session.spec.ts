@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { fullName } from "../../support/accounts";
 import { signIn } from "../../support/session";
 
-test.describe("session", { tag: "@smoke" }, () => {
-  test("signs in, refreshes an expired access token, and signs out", async ({ page, context }) => {
+test.describe("session", { tag: ["@smoke", "@staging"] }, () => {
+  test("signs in, refreshes an expired access token, and signs out", { tag: "@rehearsal" }, async ({ page, context }) => {
     await signIn(page, "alice");
     await page.goto("/profile");
     await expect(page.getByText(fullName("alice")).first()).toBeVisible();

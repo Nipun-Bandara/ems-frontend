@@ -1,0 +1,45 @@
+# Promote to staging (docs/cd.md): a merge of development into this repository's staging branch
+# starts ems-backend's "Promote to staging" workflow, which picks the newest successful
+# development release whose backend and frontend commits are both on staging and deploys its
+# exact image digests, this frontend's included. Nothing is built here. If the backend half of
+# a paired change is not on its staging branch yet, that run holds until it is.
+name: Promote to staging
+
+on:
+  push:
+    branches: [staging]
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    name: Start the staging promotion (ems-backend)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prerequisites
+        env:
+          APP_ID: ${{ vars.EMS_RELEASE_APP_ID }}
+          APP_KEY: ${{ secrets.EMS_RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            echo "::error title=Promotion prerequisites missing::set variable EMS_RELEASE_APP_ID and secret EMS_RELEASE_APP_PRIVATE_KEY (docs/cd.md)"
+            exit 1
+          fi
+
+      # The release GitHub App's one-hour token, limited to starting workflows in ems-backend.
+      - uses: actions/create-github-app-token@v1
+        id: token
+        with:
+          app-id: ${{ vars.EMS_RELEASE_APP_ID }}
+          private-key: ${{ secrets.EMS_RELEASE_APP_PRIVATE_KEY }}
+          owner: Nipun-Bandara
+          repositories: ems-backend
+
+      - name: Start the backend promotion
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          gh workflow run promote-staging.yml -R Nipun-Bandara/ems-backend --ref staging \
+            -f mode=promote -f frontend_sha="$GITHUB_SHA"
+          echo "Started ems-backend's staging promotion for ems-frontend \`$GITHUB_SHA\`." >> "$GITHUB_STEP_SUMMARY"

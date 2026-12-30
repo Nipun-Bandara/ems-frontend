@@ -6,7 +6,7 @@ requireServices("document", "employee");
 
 const acceptDialogs = (page: Page) => page.on("dialog", (d) => d.accept());
 
-test("letter request → template draft → PDF → issue → employee download; another employee is denied", async ({ browser }) => {
+test("letter request → template draft → PDF → issue → employee download; another employee is denied", { tag: "@staging" }, async ({ browser }) => {
   // Employee asks for a letter.
   const alice = await pageAs(browser, "alice", "/letters");
   await alice.getByRole("radio", { name: /employment confirmation/i }).check();
