@@ -13,6 +13,14 @@
 # NODE_ENV=production makes the session cookies `Secure` (app/lib/session.ts), so the app must
 # be served to browsers over HTTPS — TLS terminates at the ingress in front of this container.
 #
+# Deployment id (version skew, node_modules/next/dist/docs/01-app/02-guides/self-hosting.md):
+#   --build-arg DEPLOYMENT_ID=<frontend commit SHA> (the Release workflow passes it) sets
+#   NEXT_DEPLOYMENT_ID for `next build`, which compiles it into the build (`next start` serves
+#   that id without the variable: checked by building and serving with and without it). Asset URLs
+#   then carry ?dpl=<id>, and a client whose id differs from the server's does a full reload
+#   instead of a client-side navigation or a Server Function call into another build. Left
+#   empty (a local build), no deployment id is set.
+#
 # Probes: GET /healthz (app/healthz/route.ts) answers from this process alone.
 # Shutdown: node is PID 1 and receives SIGTERM directly; Next.js finishes in-flight requests
 # before exiting. Give the pod a termination grace period longer than the drain.
@@ -28,7 +36,9 @@ RUN npm ci --no-audit --no-fund
 # --- Build ------------------------------------------------------------------
 FROM node:${NODE_VERSION}-bookworm-slim AS build
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+ARG DEPLOYMENT_ID=""
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_DEPLOYMENT_ID=${DEPLOYMENT_ID}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build \
