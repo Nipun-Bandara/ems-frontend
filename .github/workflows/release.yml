@@ -55,7 +55,10 @@ jobs:
       - name: Build image
         id: build
         run: |
+          # DEPLOYMENT_ID: the frontend commit, the identity this image has in every release
+          # manifest (Next.js version-skew protection, Dockerfile).
           docker build \
+            --build-arg "DEPLOYMENT_ID=$GITHUB_SHA" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.source=https://github.com/Nipun-Bandara/ems-frontend" \
             --label "io.ems.image=ems-frontend" \
